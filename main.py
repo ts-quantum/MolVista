@@ -436,6 +436,7 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
             7: "blue",   #N
             8: "red",    #O
             9: "orange",  #F
+            11: "#D5DB58", # Na
             14: "darkgrey", #Si
             12: "darkgreen", #Mg
             15: "brown",  #P
@@ -448,7 +449,8 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
             29: "chocolate",   # Cu (Kupfer)
             40: "cadetblue",   # Zr (Zirconium)
             44: "teal",        # Ru (Ruthenium)
-            45: "deeppink",    # Rh (Rhodium) - oft zur Unterscheidung kräftig
+            45: "deeppink",    # Rh (Rhodium) 
+            74: "#57648EF7",  # W
             78: "lightgrey",    # Pt (Platin)
             35: "darkred",   #Br
             53: "darkviolet" # I
