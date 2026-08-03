@@ -431,22 +431,25 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
         self.cpk_colors = defaultdict(lambda: "magenta")
         self.cpk_colors.update({
             1: "white",  #H
+            3: "#4ADE80", #Li
             5: "pink",  #B
             6: "gray",   #C
             7: "blue",   #N
             8: "red",    #O
             9: "orange",  #F
-            11: "#D5DB58", # Na
+            11: "#FACC15",# "#D5DB58", # Na
             14: "darkgrey", #Si
             12: "darkgreen", #Mg
             15: "brown",  #P
             16: "yellow", #S
             17: "green",  #Cl
+            19: "#7C3AED", #K 
             26: "darkorange", #Fe
             24: "darkcyan",    # Cr (Chrom)
             27: "royalblue",   # Co (Cobalt)
             28: "silver",      # Ni (Nickel)
             29: "chocolate",   # Cu (Kupfer)
+            39: "magenta",  # Y (Yttrium)
             40: "cadetblue",   # Zr (Zirconium)
             44: "teal",        # Ru (Ruthenium)
             45: "deeppink",    # Rh (Rhodium) 
