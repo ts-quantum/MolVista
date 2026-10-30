@@ -856,6 +856,14 @@ class ExportWorker(QThread):
             futures = [self.executor.submit(export_single_frame, t) for t in self.tasks]
             for _ in as_completed(futures):
                 if not self._is_running:
+                    # 1. HARD SHUTDOWN WITH WAIT=TRUE:
+                    # We force the executor to wait until the currently active frames 
+                    # are completely written and their pl.close() handles are finished.
+                    # cancel_futures=True prevents any NEW frames from starting.
+                    self.executor.shutdown(wait=True, cancel_futures=True)
+                    
+                    # 2. NOW all file locks are released, and it is 100% safe to 
+                    # let the GUI delete the folder without any VTK console errors!
                     self.finished.emit(False, self.folder, self.script_name)
                     return
                 
@@ -1009,6 +1017,10 @@ class OneFileExportWorker(QThread): # One File
         self.radii = radii
         self.def_rad = def_rad
         self.is_gpaw = is_gpaw
+        self._abort = False
+
+    def stop(self):
+        self._abort = True
 
     def run(self):
         try:
@@ -1016,6 +1028,15 @@ class OneFileExportWorker(QThread): # One File
             length = len(self.data.atom_points)
             
             for i in range(length):
+                # === THE LIFESAVING LOOP CHECK ===
+                # We check both our custom abort flag AND the native Qt interruption trigger.
+                # If either is active, we stop immediately!
+                if self._abort or self.isInterruptionRequested():
+                    # Clean up the graphics context before leaving to prevent VTK memory deadlocks
+                    pl.close()
+                    self.export_finished.emit(False, self.path, "canceled")
+                    return  # Stop the thread execution right here without emitting 'finished'
+                
                 pts = np.array(self.data.atom_points[i])
                 types = self.data.atom_types[i]
                 # generate mesh

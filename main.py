@@ -2,6 +2,7 @@ import sys, platform
 from pathlib import Path
 import os, re, io
 import pyvista as pv
+import shutil
 if platform.system() == "Darwin":
     os.environ["QT_API"] = "pyside6"
     import warnings
@@ -1567,10 +1568,49 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
         self.progressBar.setFormat("Video Export started... %p%") 
         self.progressBar.setRange(0, length)
         self.progressBar.show()
+        self.cancel_export.show()
+        
+        self.abort_export = False # see self.request_stop_worker from Blender Multi
 
+        # Block Zoom
+        plotter.enable_terrain_style(mouse_wheel_zooms=False)
+        
         # 4. Iterate through frames
         for i in range(length):
             plotter.clear_actors()
+
+            # === THE SYNCHRONOUS SAFTEY NET ===
+            # If the user clicked the abort button, processEvents() caught it,
+            # and we can break the loop instantly!
+            if getattr(self, 'abort_export', False):
+                # 1. Close the movie writer context if PyVista has it open.
+                # This unlocks the file handle in Windows/Linux instantly!
+                if hasattr(plotter, 'mwriter') and plotter.mwriter is not None:
+                    try:
+                        plotter.mwriter.close()
+                    except Exception as e:
+                        print(f"Safe movie closure warning: {e}")
+            
+                # 2. Forcefully delete the half-written MP4 file from disk
+                if path and os.path.exists(path):
+                    try:
+                        os.remove(path)
+                        self.log(f"Unfinished animation file safely deleted: {os.path.basename(path)}", "warning")
+                    except Exception as e:
+                        self.log(f"Could not delete temporary MP4 file: {e}")
+            
+                # 3. Reset GUI
+                self.progressBar.setRange(0, 100)
+                self.progressBar.setValue(0)
+                self.progressBar.hide()
+                self.cancel_export.hide()
+                self.cancel_export.setEnabled(True)
+                self.plot_picked(idx, i)
+                # enable Zoom again
+                plotter.enable_terrain_style(mouse_wheel_zooms=True)
+                
+                self.log("MP4 Export aborted by user.", "warning")
+                return  # Clean exit
             
             # draw molecules
             visual_objects = draw_mol(
@@ -1602,6 +1642,10 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
             QtWidgets.QApplication.processEvents()
 
         # 5. Finish
+        
+        # enable Zoom again
+        plotter.enable_terrain_style(mouse_wheel_zooms=True)
+
         try:
             # if mwriter is directly available (Standard )
             if hasattr(plotter, 'mwriter') and plotter.mwriter:
@@ -1614,6 +1658,7 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
         except Exception as e:
             self.log(f"error: {e}", "error")
         self.progressBar.hide()
+        self.cancel_export.hide()
         self.log(f"video export complete, {os.path.basename(path)}", "success")
 
     def handle_povray(self, idx):
@@ -1645,16 +1690,37 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
         self.cancel_export.setEnabled(True)
         if success:
             generate_blender_script_multi(folder, script_name)
-            self.log(f"Blender multi file export done to {folder}", "success")
-            self.log(f"Blender Import and Animate Script written to {script_name}", "success")
+            self.log(f"Blender multi file export done to {os.path.basename(folder)}", "success")
+            self.log(f"Blender Import and Animate Script written to {os.path.basename(script_name)}", "success")
         else:
-            self.log(f"Export cancelled", "warning")
-    
+            self.log(f"Export canceled", "warning")
+            if os.path.exists(folder):
+                reply = QMessageBox.question(
+                    self,
+                    "Delete Directory?",
+                    f"The export was cancelled or finished.\nDo you want to permanently delete the folder:\n'{os.path.basename(folder)}'?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No  # Set 'No' as default safety fallback
+                )
+                if reply == QMessageBox.StandardButton.Yes:
+                    try:
+                        # The lambda catches the error, forces write permissions, and re-runs the deletion
+                        shutil.rmtree(folder, onexc=lambda f, p, e: (os.chmod(p, 0o777), f(p)))
+                        self.log(f"Cleared directory: {os.path.basename(folder)}", "warning")
+                    except Exception as e:
+                        self.log(f"Failed to clear directory: {str(e)}", "error")
+                else:
+                    self.log(f"Directory preserved at user request: {os.path.basename(folder)}", "warning")
+
     def request_stop_worker(self):
         if hasattr(self, 'worker'):
             self.worker.stop()
             self.cancel_export.setEnabled(False) # prevents double click
-
+        if hasattr(self, 'one_worker'):  # Blender One
+            self.one_worker.stop()
+            self.cancel_export.setEnabled(False) # prevents double click
+        self.abort_export = True # non worker export, mp4
+        
     def update_progress(self, val):
         self.progressBar.setValue(val)
         if val > 0:
@@ -1702,15 +1768,19 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
         self.progressBar.hide()
         self.progressBar.setRange(0, 100) # reset progressbar
         self.cancel_export.hide()
+        self.cancel_export.setEnabled(True)
         if success:
             if result == '':
                 result = "script.py"
             # generate blender script
             generate_blender_script_one(result)
             self.log(f"Blender One File export complete, file written: {os.path.basename(path)}", "success")
-            self.log(f"Blender Import and Animate Script written to: {result}", "success")
+            self.log(f"Blender Import and Animate Script written to: {os.path.basename(result)}", "success")
         else:
-            self.log(f"Blender One File export Error: {result}")
+            if result == 'canceled':  # see self.request_stop_worker() from Blender Multi
+                self.log(f"Blender One File export canceled by user request", "warning")
+            else:
+                self.log(f"Blender One File export Error: {result}", "error")
     def handle_blender_one(self, idx):
         path, _ = QFileDialog.getSaveFileName(
                     None, 
