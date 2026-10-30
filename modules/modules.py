@@ -1025,7 +1025,7 @@ class OneFileExportWorker(QThread): # One File
             
             pl.export_gltf(self.path)
             pl.close()
-            self.export_finished.emit(True, self.path, self.script_name)
+            self.export_finished.emit(True, self.path, f'{self.script_name}')
         except Exception as e:
             self.export_finished.emit(False, self.path, str(e))
 
