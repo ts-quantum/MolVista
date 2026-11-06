@@ -565,13 +565,13 @@ def create_split_nw(xyz_path):
 ##### a given IRC Trajectory along with a "run_{os.path.splitext(xyz_filename)[0]}_batch.sh" script
 ### Edit method, basis set, etc. here
 charge = ''	# e.g. '0'	
-mult = '' # e.g. '1'		
+mult = '' # e.g. 'mult 1' for dft or 'singlet' for scf			
 basis = '' # e.g. '6-31G'
 method_type = '' # or 'scf' or 'dft'
 dft_method = '' # e.g. 'xc b3lyp'
 method_details =f\"\"\"
  {{dft_method}}
- mult {{mult}}   
+ {{mult}}   
 \"\"\"
 ### directories will be created by the "run_{os.path.splitext(xyz_filename)[0]}_batch.sh" script
 work_dir = 'calc'
