@@ -1618,7 +1618,8 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
                 data_.atom_types[i], 
                 self.cpk_colors, 
                 self.cov_radii, 
-                self.default_radius
+                self.default_radius,
+                is_gpaw=data_.is_gpaw
             )
             
             for mesh, args in visual_objects:
