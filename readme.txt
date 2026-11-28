@@ -177,7 +177,7 @@ Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Disp
 ## Installation
 
 1. Clone the repository
-    git clone https://github.com
+    git clone https://github.com/ts-quantum/MolVista
     cd MolVista
 
 2. Install dependencies (using a VENV is recommended)
@@ -186,7 +186,6 @@ Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Disp
     Requirements
         Python 3.x
         PySide6
-        PyScf
         PyVista
         ....
 
