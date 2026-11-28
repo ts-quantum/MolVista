@@ -33,11 +33,11 @@ https://github.com/ts-quantum/MolVista
 ## License Summary
 
 ### This Project
-**MolVista** is distributed under the **GNU GPL v3** license. 
+**MolVista** is distributed under the **MIT License** (see the `LICENSE` file for details).
 
 ### Third-Party Licenses
-This application bundles several third-party libraries. Their respective licenses (MIT, BSD, PSF, LGPL) are respected. In compliance 
-with the **GNU LGPL v3** (used by PySide6), the source code for this application is made available to the public.
+This application bundles several third-party libraries. Their respective licenses (MIT, BSD, PSF, LGPL) are respected. In compliance with the **GNU LGPL v3** 
+(used by PySide6), users can replace or relink the bundled Qt/PySide6 libraries, and the source code of MolVista is publicly available.
 
 ## Disclaimer
 THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
