@@ -1698,7 +1698,7 @@ class MoleculeApp(QtWidgets.QMainWindow, Ui_MainWindow):
                 reply = QMessageBox.question(
                     self,
                     "Delete Directory?",
-                    f"The export was cancelled or finished.\nDo you want to permanently delete the folder:\n'{os.path.basename(folder)}'?",
+                    f"The export was canceled or finished.\nDo you want to permanently delete the folder:\n'{os.path.basename(folder)}'?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No  # Set 'No' as default safety fallback
                 )
