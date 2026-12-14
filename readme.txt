@@ -193,7 +193,7 @@ Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Disp
 
     python3 main.py
 
-Note: Precompiled executable is available for macOS, for Linux arm64, and Linux x64 see 'MolSuite'
+Note: Precompiled executable is available for macOS, for Windows (x64), Linux arm64, and Linux x64 see 'MolSuite'
 
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
